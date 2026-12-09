@@ -1,0 +1,163 @@
+/* ============================================================================
+   engine.css — page setup for full-screen games, touch controls, rotate overlay
+   Link it from your HTML:  <link rel="stylesheet" href="engine/engine.css">
+   ============================================================================ */
+
+/* Full-screen, no scrolling, no zooming, no text selection. */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;                 /* no browser gestures (scroll, pinch, double-tap zoom) */
+  overscroll-behavior: none;          /* no rubber-band bounce / pull-to-refresh */
+  -webkit-user-select: none;          /* no text selection on long-press */
+  user-select: none;
+  -webkit-touch-callout: none;        /* no "Copy / Look Up" popup on iOS */
+  -webkit-tap-highlight-color: transparent; /* no grey flash when tapping */
+  -webkit-text-size-adjust: 100%;     /* don't enlarge text when rotating */
+}
+body {
+  position: fixed;                    /* stops iOS from scrolling the page at all */
+  inset: 0;
+}
+
+canvas.game-canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------------------------------------------------------------- touch controls */
+
+.tc-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;               /* only the controls themselves catch touches */
+  display: none;
+  font-family: ui-monospace, Menlo, monospace;
+}
+.tc-root.tc-visible { display: block; }
+
+/* Invisible left half of the screen: touch anywhere here to use the joystick. */
+.tc-stick-zone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+.tc-stick-base {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;            /* centre the circle on its left/top point */
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.10);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-sizing: border-box;
+}
+/* Where the stick waits when nobody is touching it. env(safe-area-inset-*)
+   keeps it clear of the iPhone notch / Dynamic Island and home indicator. */
+.tc-stick-base.tc-rest {
+  left: calc(env(safe-area-inset-left, 0px) + 100px);
+  top: calc(100% - 95px - env(safe-area-inset-bottom, 0px));
+  opacity: 0.6;
+}
+.tc-stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.tc-buttons {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 22px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  display: flex;
+  flex-direction: row-reverse;        /* first button in the list sits right-most */
+  align-items: flex-end;
+  gap: 18px;
+}
+/* Every second button is raised, like the diagonal A/B layout on a controller. */
+.tc-buttons .tc-btn:nth-child(2n) { margin-bottom: 44px; }
+
+.tc-top {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  display: flex;
+  gap: 10px;
+}
+
+.tc-btn {
+  pointer-events: auto;
+  touch-action: none;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  box-sizing: border-box;
+  transition: transform 0.05s, background 0.05s;
+}
+.tc-btn.tc-pressed {
+  background: rgba(255, 255, 255, 0.42);
+  transform: scale(0.92);
+}
+.tc-top .tc-btn {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+/* ---------------------------------------------------------- rotate overlay */
+
+#rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #1a1c2c;
+  color: #f4f4f4;
+  font: bold 20px/1.4 -apple-system, system-ui, sans-serif;
+  text-align: center;
+  padding: 24px;
+}
+#rotate-overlay p { margin: 0; max-width: 18em; }
+.rotate-icon {
+  font-size: 64px;
+  animation: rotate-hint 2s ease-in-out infinite;
+}
+@keyframes rotate-hint {
+  0%, 20%   { transform: rotate(0deg); }
+  50%, 80%  { transform: rotate(-90deg); }
+  100%      { transform: rotate(0deg); }
+}
+/* Upright phone/tablet -> show the overlay. Desktop windows never match
+   (pointer: coarse), so a tall browser window on a computer still works. */
+@media (orientation: portrait) and (pointer: coarse) {
+  #rotate-overlay { display: flex; }
+}

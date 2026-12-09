@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--
+    viewport: lay out at the phone's real width, don't zoom.
+    viewport-fit=cover: draw under the iPhone notch/rounded corners in landscape
+    (touch controls use env(safe-area-inset-*) to stay clear of them).
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- When added to the Home Screen, open full-screen like an app (no Safari toolbars). -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Coin Dash">
+  <meta name="theme-color" content="#1a1c2c">
+  <title>Bolt's Coin Dash</title>
+  <link rel="stylesheet" href="engine/engine.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <!-- type="module" lets the browser load ES module imports directly: no build step. -->
+  <script type="module" src="demo/main.js"></script>
+  <noscript>This game needs JavaScript.</noscript>
+</body>
+</html>
