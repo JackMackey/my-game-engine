@@ -94,6 +94,14 @@ export class Camera {
   renderX(alpha) { return this.prevX + (this.x - this.prevX) * alpha + this.shakeX; }
   renderY(alpha) { return this.prevY + (this.y - this.prevY) * alpha + this.shakeY; }
 
+  /**
+   * Convert a screen-space point (game units, 0,0 = top-left of the screen)
+   * into a world-space point, by adding where the camera is looking.
+   */
+  screenToWorld(x, y) {
+    return { x: x + this.x, y: y + this.y };
+  }
+
   /** Is a box {x,y,width,height} at least partly on screen? */
   sees(box) {
     return box.x + box.width > this.x && box.x < this.x + this.viewWidth &&

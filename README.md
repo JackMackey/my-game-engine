@@ -12,7 +12,18 @@ repository contains no image or audio files.
 index.html          loads engine/engine.css and demo/main.js
 engine/             the reusable engine (no game-specific code in here)
 demo/               the demo game built on the engine
+roguelike/          a turn-based roguelike in progress (open /roguelike/)
 ```
+
+### Roguelike (work in progress)
+
+Played entirely by tapping or clicking. Currently: one room, tap a tile to walk there
+(the route is found with pathfinding), one turn per step.
+
+- `roguelike/config.js`: every design setting (tile size, zoom, diagonal movement, walk speed)
+- `roguelike/grid.js`: the dungeon grid and Breadth-First Search pathfinding
+- `roguelike/dungeon-scene.js`: tap handling and the turn loop
+- `roguelike/art/`: one 32×32 PNG per thing. To use your own art, replace a file and keep its name.
 
 ## Playing
 
