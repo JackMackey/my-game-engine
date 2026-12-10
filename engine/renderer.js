@@ -85,6 +85,15 @@ export class Renderer {
     this.ctx.imageSmoothingEnabled = !this.pixelArt;
   }
 
+  /**
+   * Convert a position in CSS pixels (like a tap's clientX/clientY) into
+   * screen-space game units. Use camera.screenToWorld() to go one step
+   * further, into world coordinates.
+   */
+  cssToGame(cssX, cssY) {
+    return { x: cssX / this.cssScale, y: cssY / this.cssScale };
+  }
+
   /** Round a game-unit coordinate to the nearest whole device pixel. */
   snap(v) {
     return Math.round(v * this.scale) / this.scale;

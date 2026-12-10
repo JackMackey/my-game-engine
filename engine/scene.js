@@ -45,6 +45,18 @@ export class Scene {
   drawBackground(renderer, alpha) {}
   drawHUD(renderer, alpha) {}
 
+  /**
+   * Every tap/click since the last update, as WORLD coordinates
+   * (the same coordinates your entities and tiles use).
+   *   CSS pixels --(renderer.cssToGame)--> screen units --(camera)--> world
+   */
+  worldTaps() {
+    return this.input.getTaps().map((t) => {
+      const s = this.renderer.cssToGame(t.x, t.y);
+      return this.camera.screenToWorld(s.x, s.y);
+    });
+  }
+
   // ------------------------------------------------------------ entity helpers
 
   /** Add an entity to the scene and return it. */

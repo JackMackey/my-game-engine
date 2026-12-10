@@ -33,6 +33,7 @@ export class Input {
     this.pressed = new Set();     // actions that went down this step
     this.released = new Set();    // actions that went up this step
     this.tapped = false;          // any touch/click anywhere this step
+    this.taps = [];               // where those taps happened: [{x, y}] in CSS pixels
 
     // Analog stick from the touch joystick, each axis -1..1.
     this.stick = { x: 0, y: 0 };
@@ -44,9 +45,15 @@ export class Input {
     // and the player would run forever. So release everything on blur.
     window.addEventListener('blur', () => this._releaseAllKeys());
 
-    // Record "something was tapped/clicked" — handy for "tap to start" screens.
+    // Record taps/clicks and where they happened — handy for "tap to start"
+    // screens and for games played by tapping the world (see Scene.worldTaps()).
     // Capture phase = we see it even if another element handles it.
-    window.addEventListener('pointerdown', () => { this.tapped = true; }, true);
+    // Only the main mouse button counts; fingers and pens always count.
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      this.tapped = true;
+      this.taps.push({ x: e.clientX, y: e.clientY });
+    }, true);
   }
 
   /** Map an action name to one or more key codes. Can be called many times. */
@@ -72,6 +79,13 @@ export class Input {
 
   /** True if the screen was touched/clicked anywhere since the last update. */
   wasTapped() { return this.tapped; }
+
+  /**
+   * Every tap since the last update, in CSS pixels from the top-left of the
+   * window. Most games want Scene.worldTaps() instead, which converts these
+   * into world coordinates.
+   */
+  getTaps() { return this.taps; }
 
   /**
    * Horizontal axis, -1 (left) .. +1 (right). Uses the analog joystick when
@@ -106,6 +120,7 @@ export class Input {
     this.pressed.clear();
     this.released.clear();
     this.tapped = false;
+    this.taps = [];
   }
 
   // ---------------------------------------------------------------- internals
